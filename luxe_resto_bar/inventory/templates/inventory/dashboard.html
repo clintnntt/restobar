@@ -1,0 +1,57 @@
+{% extends "inventory/base.html" %}
+{% block page_title %}{% if is_admin %}Administrator Dashboard{% else %}Staff Dashboard{% endif %}{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <span class="kpi-label">Total Sales Revenue</span>
+    <strong class="kpi-value">₱{{ total_revenue|floatformat:2 }}</strong>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Active Products</span>
+    <strong class="kpi-value">{{ active_products }}</strong>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Low-Stock Alerts</span>
+    <strong class="kpi-value text-danger">{{ low_stock_count }} Items</strong>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>Real-Time Stock Monitoring &amp; Low-Stock Alerts</h3>
+  </div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Product Name</th>
+        <th>Category</th>
+        <th>Unit Price</th>
+        <th>Current Stock</th>
+        <th>Reorder Level</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td>{{ p.product_name }}</td>
+        <td>{{ p.category.category_name }}</td>
+        <td>₱{{ p.unit_price|floatformat:2 }}</td>
+        <td>{{ p.current_stock }} {{ p.unit_measure }}</td>
+        <td>{{ p.reorder_level }}</td>
+        <td>
+          {% if p.is_low_stock %}
+            <span class="status-low">LOW STOCK</span>
+          {% else %}
+            <span class="status-ok">OK</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6">No products yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

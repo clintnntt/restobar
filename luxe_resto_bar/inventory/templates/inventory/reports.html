@@ -1,0 +1,30 @@
+{% extends "inventory/base.html" %}
+{% block page_title %}Sales &amp; Inventory Reports{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3>Sales &amp; Inventory Summary Report</h3>
+    <div>
+      <a href="{% url 'export_csv' %}" class="btn btn-secondary btn-sm">Export CSV</a>
+      <button onclick="window.print()" class="btn btn-primary btn-sm">Print Report</button>
+    </div>
+  </div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Product</th><th>Category</th><th>Units Sold</th><th>Revenue Generated</th><th>Remaining Stock</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.product }}</td>
+        <td>{{ r.category }}</td>
+        <td>{{ r.units_sold }}</td>
+        <td>₱{{ r.revenue|floatformat:2 }}</td>
+        <td>{{ r.remaining }} {{ r.unit }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

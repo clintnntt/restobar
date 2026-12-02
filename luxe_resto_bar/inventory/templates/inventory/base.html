@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luxe Resto Bar — Sales &amp; Inventory Monitoring System</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; }
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar { width: 240px; background: #1e293b; color: #e2e8f0; padding: 20px 14px; display: flex; flex-direction: column; justify-content: space-between; }
+    .brand { padding-bottom: 14px; border-bottom: 1px solid #334155; margin-bottom: 14px; }
+    .brand span { display: block; font-size: 16px; font-weight: 700; color: #fbbf24; }
+    .brand small { color: #94a3b8; font-size: 12px; }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav-link { text-decoration: none; color: #cbd5e1; padding: 10px 12px; border-radius: 6px; font-size: 13.5px; display: block; }
+    .nav-link:hover { background: #334155; }
+    .nav-link.active { background: #d97706; color: #ffffff; font-weight: 600; }
+    .sidebar-footer { padding-top: 14px; border-top: 1px solid #334155; }
+    .main-content { flex: 1; padding: 24px 28px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .topbar h2 { margin: 0; font-size: 20px; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #475569; }
+    .badge-concept { background: #e2e8f0; color: #334155; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+    .kpi-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px 20px; }
+    .kpi-label { display: block; font-size: 12.5px; color: #64748b; margin-bottom: 4px; }
+    .kpi-value { font-size: 24px; }
+    .text-danger { color: #b91c1c; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px 20px; margin-bottom: 18px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .card-header h3 { margin: 0; font-size: 16px; }
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+    .inline-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .btn { border: none; border-radius: 6px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+    .btn-primary { background: #d97706; color: #fff; }
+    .btn-secondary { background: #334155; color: #fff; }
+    .btn-danger { background: #b91c1c; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table th { text-align: left; padding: 9px 10px; background: #f8fafc; color: #475569; border-bottom: 1px solid #e2e8f0; }
+    .data-table td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; }
+    .status-ok { background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .status-low { background: #fee2e2; color: #b91c1c; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 13px; }
+    .alert-success { background: #dcfce7; color: #15803d; }
+    .alert-error { background: #fee2e2; color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <span>LUXE RESTO BAR</span>
+          <small>Role: {% if is_admin %}Admin{% else %}Staff{% endif %}</small>
+        </div>
+        <nav class="nav-list">
+          <a class="nav-link {% if active_tab == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">Dashboard</a>
+          {% if is_admin %}
+          <a class="nav-link {% if active_tab == 'products' %}active{% endif %}" href="{% url 'products' %}">Products &amp; Pricing</a>
+          {% endif %}
+          <a class="nav-link {% if active_tab == 'sales' %}active{% endif %}" href="{% url 'sales' %}">Sales Transactions</a>
+          <a class="nav-link {% if active_tab == 'stock' %}active{% endif %}" href="{% url 'stock' %}">Stock-In / Stock-Out</a>
+          {% if is_admin %}
+          <a class="nav-link {% if active_tab == 'reports' %}active{% endif %}" href="{% url 'reports' %}">Reports</a>
+          {% endif %}
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <a href="{% url 'logout' %}" class="btn btn-danger btn-sm" style="width:100%;text-align:center;">Logout</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h2>{% block page_title %}Dashboard{% endblock %}</h2>
+        <div class="topbar-right">
+          <span>Signed in as: <strong>{{ request.user.username }}</strong></span>
+          <span class="badge-concept">Django System</span>
+        </div>
+      </header>
+
+      {% for message in messages %}
+        <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">{{ message }}</div>
+      {% endfor %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

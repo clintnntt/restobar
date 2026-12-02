@@ -1,0 +1,45 @@
+{% extends "inventory/base.html" %}
+{% block page_title %}Sales Transactions{% endblock %}
+
+{% block content %}
+<div class="split-grid">
+  <div class="card">
+    <div class="card-header"><h3>Record Sales Transaction</h3></div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="product_id">Select Product</label>
+        <select id="product_id" name="product_id" required>
+          {% for p in products %}
+            <option value="{{ p.id }}">{{ p.product_name }} (₱{{ p.unit_price|floatformat:2 }} | Stock: {{ p.current_stock }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="quantity">Quantity</label>
+        <input type="number" id="quantity" name="quantity" min="1" value="1" required />
+      </div>
+      <button type="submit" class="btn btn-primary">Record Sale &amp; Deduct Stock</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Recent Sales Transactions</h3></div>
+    <table class="data-table">
+      <thead><tr><th>Sale ID</th><th>Date/Time</th><th>Cashier</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for s in sales %}
+        <tr>
+          <td>S-{{ s.id }}</td>
+          <td>{{ s.sale_date|date:"Y-m-d H:i" }}</td>
+          <td>{{ s.user.username|default:"-" }}</td>
+          <td>₱{{ s.total_amount|floatformat:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No sales recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

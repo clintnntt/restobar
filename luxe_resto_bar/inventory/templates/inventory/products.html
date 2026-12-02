@@ -1,0 +1,44 @@
+{% extends "inventory/base.html" %}
+{% block page_title %}Product &amp; Inventory Management{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><h3>Add New Product</h3></div>
+  <form method="post" class="inline-form">
+    {% csrf_token %}
+    <input type="text" name="product_name" placeholder="Product Name" required />
+    <select name="category_id" required>
+      {% for c in categories %}
+        <option value="{{ c.id }}">{{ c.category_name }}</option>
+      {% endfor %}
+    </select>
+    <input type="number" name="unit_price" placeholder="Unit Price (₱)" min="1" step="0.01" required />
+    <input type="number" name="current_stock" placeholder="Initial Stock" min="0" required />
+    <input type="number" name="reorder_level" placeholder="Reorder Level" min="1" required />
+    <input type="text" name="unit_measure" placeholder="Unit (e.g. servings, bottles)" required />
+    <button type="submit" class="btn btn-primary">Save Product</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3>Product Catalog</h3></div>
+  <table class="data-table">
+    <thead>
+      <tr><th>ID</th><th>Product Name</th><th>Category</th><th>Unit Price</th><th>Stock</th><th>Reorder Level</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td>P-{{ p.id|stringformat:"03d" }}</td>
+        <td>{{ p.product_name }}</td>
+        <td>{{ p.category.category_name }}</td>
+        <td>₱{{ p.unit_price|floatformat:2 }}</td>
+        <td>{{ p.current_stock }} {{ p.unit_measure }}</td>
+        <td>{{ p.reorder_level }}</td>
+        <td><a href="{% url 'delete_product' p.id %}" class="btn btn-danger btn-sm">Remove</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
